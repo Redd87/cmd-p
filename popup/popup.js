@@ -1,4 +1,3 @@
-// popup/popup.js
 const extensionApi = typeof browser !== "undefined" ? browser : chrome;
 
 let searchInput;
@@ -18,6 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 document.addEventListener("keydown", handleArrowNavigation);
+document.addEventListener("keydown", handleEnter);
 
 async function handleSearchInput(event) {
   if (!tabContainer) {
@@ -33,6 +33,19 @@ async function handleSearchInput(event) {
   );
 
   renderTabs(filteredTabs, tabContainer, false);
+}
+
+function handleEnter(event) {
+  if (event.key !== "Enter") {
+    return;
+  }
+
+  const activeElement = document.activeElement;
+
+  activeElement.click();
+  // refocus after activation, only works on the current tab, but
+  // can otherwise refocus by clicking Tab
+  setTimeout(() => searchInput.focus(), 0);
 }
 
 function handleArrowNavigation(event) {
