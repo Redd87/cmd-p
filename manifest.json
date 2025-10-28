@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "CTRL-P Tab Switcher",
+  "version": "1.0",
+  "description": "Allows to ctrl-p similarly to what is in VSCode to search and switch to a specific tab with a shortcut.",
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "CTRL-P Tab Switcher"
+  },
+  "permissions": ["tabs", "activeTab"]
+}
