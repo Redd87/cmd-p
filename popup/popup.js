@@ -1,66 +1,89 @@
 // popup/popup.js
+const extensionApi = typeof browser !== "undefined" ? browser : chrome;
+
+let searchInput;
+let tabContainer;
+
 document.addEventListener("DOMContentLoaded", async () => {
-  const container = document.querySelector("#tab-select");
-  const searchInput = document.querySelector("#tab-search");
+  tabContainer = document.querySelector("#tab-select");
+  searchInput = document.querySelector("#tab-search");
 
   if (searchInput) {
     searchInput.focus();
-    searchInput.addEventListener("input", (event) =>
-      handleSearchInput(event, container)
-    );
+    searchInput.addEventListener("input", handleSearchInput);
   }
 
-  const tabs = await browser.tabs.query({ currentWindow: true });
-  renderTabs(tabs, container, true);
+  const tabs = await extensionApi.tabs.query({ currentWindow: true });
+  renderTabs(tabs, tabContainer, true);
 });
 
-document.addEventListener("keydown", (e) => {
-  if (!(e.key === "ArrowDown" || e.key === "ArrowUp")) return;
-  const container = document.querySelector("#tab-select");
-  const items = container.querySelectorAll(".tab-item");
-  if (items.length === 0) return;
+document.addEventListener("keydown", handleArrowNavigation);
 
-  let focusedIndex = -1;
-  items.forEach((item, index) => {
-    if (item === document.activeElement) {
-      focusedIndex = index;
-    }
-  });
-
-  if (e.key === "ArrowDown") {
-    focusedIndex = (focusedIndex + 1) % items.length;
-  } else if (e.key === "ArrowUp") {
-    focusedIndex = (focusedIndex - 1 + items.length) % items.length;
+async function handleSearchInput(event) {
+  if (!tabContainer) {
+    return;
   }
 
-  items[focusedIndex].focus();
-});
-
-async function handleSearchInput(event, container) {
   const query = event.target.value.toLowerCase();
-  const tabs = await browser.tabs.query({ currentWindow: true });
+  const tabs = await extensionApi.tabs.query({ currentWindow: true });
   const filteredTabs = tabs.filter(
     (tab) =>
       (tab.title && tab.title.toLowerCase().includes(query)) ||
       (tab.url && tab.url.toLowerCase().includes(query))
   );
-  renderTabs(filteredTabs, container, false);
+
+  renderTabs(filteredTabs, tabContainer, false);
 }
 
-function renderTabs(tabs, container, limit) {
-  container.innerHTML = ""; // clear old entries
-
-  if (limit && tabs.length >= 10) {
-    tabs = tabs.slice(0, 10);
+function handleArrowNavigation(event) {
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+    return;
   }
 
-  tabs.forEach((tab) => {
+  if (!tabContainer) {
+    return;
+  }
+
+  const items = Array.from(tabContainer.querySelectorAll(".tab-item"));
+  if (items.length === 0) {
+    return;
+  }
+
+  event.preventDefault();
+
+  const currentIndex = items.findIndex(
+    (item) => item === document.activeElement
+  );
+
+  let nextIndex = currentIndex;
+  if (currentIndex === -1) {
+    nextIndex = event.key === "ArrowDown" ? 0 : items.length - 1;
+  } else if (event.key === "ArrowDown") {
+    nextIndex = (currentIndex + 1) % items.length;
+  } else {
+    nextIndex = (currentIndex - 1 + items.length) % items.length;
+  }
+
+  items[nextIndex].focus();
+}
+
+function renderTabs(tabs, container, limitToDefault) {
+  if (!container) {
+    return;
+  }
+
+  container.innerHTML = "";
+
+  const visibleTabs =
+    limitToDefault && tabs.length > 10 ? tabs.slice(0, 10) : tabs;
+
+  visibleTabs.forEach((tab) => {
     const item = document.createElement("button");
     item.type = "button";
     item.className = "tab-item";
     item.textContent = tab.title || tab.url;
     item.addEventListener("click", () =>
-      browser.tabs.update(tab.id, { active: true })
+      extensionApi.tabs.update(tab.id, { active: true })
     );
     container.appendChild(item);
   });
