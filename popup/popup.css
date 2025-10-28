@@ -4,6 +4,11 @@ body {
   flex-direction: column;
 }
 
+button,
+input {
+  padding: 8px;
+}
+
 #tab-select {
   display: flex;
   flex-direction: column;
