@@ -4,6 +4,36 @@
   box-sizing: border-box;
 }
 
+:root {
+  color-scheme: light;
+  --color-background: #f5f7fb;
+  --color-text: #1b1b1f;
+  --color-surface: #ffffff;
+  --color-border-muted: #c0c8dd;
+  --color-border: #d7dce6;
+  --color-surface-hover: #eef3ff;
+  --color-icon-background: #e3e7f1;
+  --color-icon-foreground: #4f576b;
+  --color-accent: #5b9bff;
+  --color-focus-shadow: rgba(91, 155, 255, 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-background: #11151f;
+    --color-text: #e8ecf7;
+    --color-surface: #1b2433;
+    --color-border-muted: #313a4f;
+    --color-border: #2a3445;
+    --color-surface-hover: #24324a;
+    --color-icon-background: #243041;
+    --color-icon-foreground: #c6d0e9;
+    --color-accent: #5b9bff;
+    --color-focus-shadow: rgba(91, 155, 255, 0.35);
+  }
+}
+
 body {
   width: 320px;
   margin: 0;
@@ -11,25 +41,25 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: #f5f7fb;
-  color: #1b1b1f;
+  background: var(--color-background);
+  color: var(--color-text);
 }
 
 #tab-search {
   width: 100%;
   padding: 8px;
-  border: 1px solid #c0c8dd;
+  border: 1px solid var(--color-border-muted);
   border-radius: 8px;
   font-size: 14px;
-  background: #fff;
+  background: var(--color-surface);
   color: inherit;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 #tab-search:focus {
   outline: none;
-  border-color: #5b9bff;
-  box-shadow: 0 0 0 2px rgba(91, 155, 255, 0.25);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-focus-shadow);
 }
 
 #tab-select {
@@ -46,8 +76,8 @@ body {
   gap: 10px;
   width: 100%;
   padding: 8px 10px;
-  background: #fff;
-  border: 1px solid #d7dce6;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   font-size: 13px;
   color: inherit;
@@ -58,27 +88,27 @@ body {
 }
 
 .tab-item:hover {
-  background: #eef3ff;
-  border-color: #c0c8dd;
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-muted);
 }
 
 .tab-item:focus {
   outline: none;
-  border-color: #5b9bff;
-  box-shadow: 0 0 0 2px rgba(91, 155, 255, 0.25);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-focus-shadow);
 }
 
 .tab-item-icon {
   width: 16px;
   height: 16px;
   border-radius: 4px;
-  background: #e3e7f1;
+  background: var(--color-icon-background);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   flex-shrink: 0;
-  color: #4f576b;
+  color: var(--color-icon-foreground);
 }
 
 .tab-item-icon img {
