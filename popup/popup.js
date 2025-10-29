@@ -7,6 +7,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   tabContainer = document.querySelector("#tab-select");
   searchInput = document.querySelector("#tab-search");
 
+  if (tabContainer) {
+    tabContainer.tabIndex = -1;
+  }
+
   if (searchInput) {
     searchInput.focus();
     searchInput.addEventListener("input", handleSearchInput);
@@ -36,16 +40,23 @@ async function handleSearchInput(event) {
 }
 
 function handleEnter(event) {
-  if (event.key !== "Enter") {
+  if (event.key !== "Enter" || !tabContainer) {
     return;
   }
 
-  const activeElement = document.activeElement;
+  const activeItem = document.activeElement
+    ? document.activeElement.closest(".tab-item")
+    : null;
+  const targetItem = activeItem || tabContainer.querySelector(".tab-item");
+  if (!targetItem) {
+    return;
+  }
 
-  activeElement.click();
-  // refocus after activation, only works on the current tab, but
-  // can otherwise refocus by clicking Tab
-  setTimeout(() => searchInput.focus(), 0);
+  targetItem.click();
+
+  if (searchInput) {
+    setTimeout(() => searchInput.focus(), 0);
+  }
 }
 
 function handleArrowNavigation(event) {
@@ -94,10 +105,30 @@ function renderTabs(tabs, container, limitToDefault) {
     const item = document.createElement("button");
     item.type = "button";
     item.className = "tab-item";
-    item.textContent = tab.title || tab.url;
+    item.title = tab.title || tab.url || "Untitled tab";
+
+    const icon = document.createElement("span");
+    icon.className = "tab-item-icon";
+    if (tab.favIconUrl) {
+      const iconImage = document.createElement("img");
+      iconImage.src = tab.favIconUrl;
+      iconImage.alt = "";
+      icon.appendChild(iconImage);
+    } else {
+      const labelSource = tab.title || tab.url || "?";
+      icon.textContent = labelSource.trim().charAt(0).toUpperCase() || "?";
+    }
+
+    const title = document.createElement("span");
+    title.className = "tab-item-title";
+    title.textContent = tab.title || tab.url || "Untitled tab";
+
     item.addEventListener("click", () =>
       extensionApi.tabs.update(tab.id, { active: true })
     );
+
+    item.append(icon, title);
+
     container.appendChild(item);
   });
 }
